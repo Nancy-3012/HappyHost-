@@ -1,7 +1,7 @@
 if(process.env.NODE_ENV !="production"){
     require('dotenv').config();
 }
-console.log(process.env.SECRET);
+// console.log(process.env.SECRET);
 
 
 const express = require("express");
@@ -32,10 +32,32 @@ main()
     .catch(err => {
         console.log(err);
     });
+/*
+async function main() {
+    await mongoose.connect(dbUrl, {
+        useNewUrlParser: true,
+        useUnifiedTopology: true,
+        ssl: true,
+        tlsAllowInvalidCertificates: false // optional: only if you’re using a custom certificate
+    });
+}*/
+
 
 async function main() {
-    await mongoose.connect(dbUrl);
+    try {
+        await mongoose.connect(dbUrl, {
+            ssl: true,
+            tlsAllowInvalidCertificates: false // optional
+        });
+        console.log(" Mongoose connected successfully");
+    } catch (err) {
+        console.error(" Mongoose connection failed:", err.message);
+    }
 }
+
+main();
+
+
 
 // Middleware and Setup
 app.set("view engine", "ejs");
@@ -45,7 +67,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.use(express.static(path.join(__dirname, "/public")));
 
-console.log("MONGO URL:", dbUrl);
+// console.log("MONGO URL:", dbUrl);
 
 const store = MongoStore.create({
   mongoUrl: dbUrl,
@@ -104,6 +126,11 @@ app.get("/demouser", async(req , res) => {
    let registeredUser = await User.register(fakeUser,"helloworld");
    res.send(registeredUser);
 })*/
+
+app.get("/", (req, res) => {
+    res.redirect("/listings");
+});
+
 
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
